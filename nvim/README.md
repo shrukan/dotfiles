@@ -18,6 +18,7 @@ These must be installed on your system before the config will work fully:
 | [templ](https://github.com/a-h/templ) | templ LSP server |
 | [lazygit](https://github.com/jesseduffield/lazygit) | lazygit.nvim plugin |
 | `make` + `gcc`/`clang` | telescope-fzf-native.nvim build step |
+| flowscope checkout at `~/projects/shrukan/flowscope` (optional) | flowscope plugin; its build step installs the `flowscope` binary with `go` |
 
 All LSP servers, formatters, linters, and debuggers are installed automatically by Mason on first launch.
 Exception: gopls, golangci-lint and delve are skipped when they are already on `PATH` outside Mason

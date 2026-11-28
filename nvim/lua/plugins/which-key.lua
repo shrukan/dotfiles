@@ -34,6 +34,8 @@ return {
 			{ "<leader>me", group = "Code" },
 			{ "<leader>ms", group = "Split" },
 
+			{ "<leader>o", group = "Overview", icon = "󰙅" },
+
 			{ "<leader>s", group = "Settings", icon = "" },
 
 			{ "<leader>t", group = "Test", icon = "" },
