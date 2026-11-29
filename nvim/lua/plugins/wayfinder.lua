@@ -17,6 +17,7 @@ return {
 	keys = {
 		{ "<leader>oc", "<cmd>Wayfinder cmds<cr>", desc = "Command tree" },
 		{ "<leader>op", "<cmd>Wayfinder pkg<cr>", desc = "Package of this file" },
+		{ "<leader>oP", "<cmd>Wayfinder pkgs<cr>", desc = "Find a package" },
 		{ "<leader>oo", "<cmd>Wayfinder objects<cr>", desc = "Objects of this function" },
 	},
 	opts = {},
