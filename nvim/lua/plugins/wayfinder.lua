@@ -17,6 +17,10 @@ return {
 		{ "<leader>op", "<cmd>Wayfinder pkg<cr>", desc = "Package of this file" },
 		{ "<leader>oP", "<cmd>Wayfinder pkgs<cr>", desc = "Find a package" },
 		{ "<leader>oo", "<cmd>Wayfinder objects<cr>", desc = "Objects of this function" },
+		-- in place of lspsaga's peeks and hover
+		{ "<leader>cd", "<cmd>Wayfinder peek<cr>", desc = "Peek definition" },
+		{ "<leader>ct", "<cmd>Wayfinder peek type<cr>", desc = "Peek type definition" },
+		{ "<leader>ce", "<cmd>Wayfinder hover<cr>", desc = "Show documentation" },
 	},
 	opts = {},
 }
