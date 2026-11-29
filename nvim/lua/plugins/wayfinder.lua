@@ -13,7 +13,9 @@ return {
 	-- the Go analyzer is a binary the plugin calls; `:Lazy build wayfinder`
 	-- reinstalls it after changing the Go side
 	build = "go install ./cmd/wayfinder-go",
-	cmd = "Wayfinder",
+	-- not lazy: it only defines :Wayfinder at startup, and :checkhealth
+	-- wayfinder and :help wayfinder need it loaded
+	lazy = false,
 	keys = {
 		{ "<leader>ow", "<cmd>Wayfinder<cr>", desc = "Explore the module" },
 		{ "<leader>of", "<cmd>Wayfinder flow<cr>", desc = "Flow from this function" },
