@@ -45,6 +45,11 @@ return {
 
 		vim.api.nvim_create_autocmd("FileType", {
 			callback = function(args)
+				-- :checkhealth colours OK, WARNING and ERROR with its own syntax
+				-- rules; treesitter would replace them and leave it all white.
+				if vim.bo[args.buf].filetype == "checkhealth" then
+					return
+				end
 				-- Parsing a huge file (minified bundle, generated code, a vendored
 				-- dependency reached via go-to-definition) blocks the UI; those fall
 				-- back to regex syntax highlighting instead.
