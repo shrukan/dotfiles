@@ -1,5 +1,6 @@
 -- wayfinder: find your way around a codebase (for Go: its CLI commands,
--- their flags and what their handlers call), loaded from the local checkout
+-- their flags and what their handlers call, and a package's API and how
+-- the module uses it), loaded from the local checkout
 -- while it is being developed.
 local dir = vim.fn.expand("~/projects/shrukan/wayfinder")
 
@@ -15,6 +16,7 @@ return {
 	cmd = "Wayfinder",
 	keys = {
 		{ "<leader>oc", "<cmd>Wayfinder cmds<cr>", desc = "Command tree" },
+		{ "<leader>op", "<cmd>Wayfinder pkg<cr>", desc = "Package of this file" },
 	},
 	opts = {},
 }
