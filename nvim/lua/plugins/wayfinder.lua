@@ -15,6 +15,8 @@ return {
 	build = "go install ./cmd/wayfinder-go",
 	cmd = "Wayfinder",
 	keys = {
+		{ "<leader>ow", "<cmd>Wayfinder<cr>", desc = "Explore the module" },
+		{ "<leader>of", "<cmd>Wayfinder flow<cr>", desc = "Flow from this function" },
 		{ "<leader>oc", "<cmd>Wayfinder cmds<cr>", desc = "Command tree" },
 		{ "<leader>op", "<cmd>Wayfinder pkg<cr>", desc = "Package of this file" },
 		{ "<leader>oP", "<cmd>Wayfinder pkgs<cr>", desc = "Find a package" },
