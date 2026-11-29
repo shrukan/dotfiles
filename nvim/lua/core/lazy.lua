@@ -38,4 +38,11 @@ require("lazy").setup({
 		enabled = not vim.g.offline,
 		notify = false,
 	},
+	-- my own plugins come from their local checkout where there is one (to
+	-- develop them), else from GitHub
+	dev = {
+		path = "~/projects/shrukan",
+		patterns = { "shrukan" },
+		fallback = true,
+	},
 })

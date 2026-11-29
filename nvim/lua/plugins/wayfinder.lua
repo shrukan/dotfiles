@@ -1,14 +1,8 @@
--- wayfinder: find your way around a codebase (for Go: its CLI commands,
--- their flags and what their handlers call, and a package's API and how
--- the module uses it), loaded from the local checkout
--- while it is being developed.
-local dir = vim.fn.expand("~/projects/shrukan/wayfinder")
-
+-- wayfinder: find your way around a Go codebase (its packages, commands,
+-- flows and what a function works with). From GitHub, or from the local
+-- checkout in ~/projects/shrukan where there is one (lazy's dev option).
 return {
-	dir = dir,
-	name = "wayfinder",
-	-- absent on other machines and in the nvim-docker image
-	cond = vim.fn.isdirectory(dir) == 1,
+	"shrukan/wayfinder",
 	dependencies = { "MunifTanjim/nui.nvim" },
 	-- the Go analyzer is a binary the plugin calls; `:Lazy build wayfinder`
 	-- reinstalls it after changing the Go side

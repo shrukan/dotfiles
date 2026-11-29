@@ -18,7 +18,7 @@ These must be installed on your system before the config will work fully:
 | [templ](https://github.com/a-h/templ) | templ LSP server |
 | [lazygit](https://github.com/jesseduffield/lazygit) | lazygit.nvim plugin |
 | `make` + `gcc`/`clang` | telescope-fzf-native.nvim build step |
-| wayfinder checkout at `~/projects/shrukan/wayfinder` (optional) | wayfinder plugin; its build step installs the `wayfinder-go` binary with `go` |
+| [go](https://go.dev/) 1.26+ | wayfinder: its build step installs the `wayfinder-go` binary (a checkout in `~/projects/shrukan/wayfinder` is used instead of GitHub when present) |
 
 All LSP servers, formatters, linters, and debuggers are installed automatically by Mason on first launch.
 Exception: gopls, golangci-lint and delve are skipped when they are already on `PATH` outside Mason
