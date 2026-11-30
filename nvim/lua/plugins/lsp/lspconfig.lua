@@ -31,17 +31,14 @@ return {
 		opts.desc = "Restart LSP"
 		keymap.set("n", "<leader>sr", "<cmd>lsp restart<CR>", opts) -- mapping to restart lsp if necessary
 
-		-- Neovim's own LSP and diagnostics; peek, hover and references are
-		-- wayfinder's (plugins/wayfinder.lua)
+		-- Neovim's own LSP and diagnostics; peek, hover, references and calls
+		-- are wayfinder's (plugins/wayfinder.lua)
 		local function map(lhs, rhs, desc)
 			keymap.set("n", lhs, rhs, { noremap = true, silent = true, desc = desc })
 		end
 
 		map("<leader>ca", vim.lsp.buf.code_action, "Available action(s)")
 		map("<leader>cr", vim.lsp.buf.rename, "Rename")
-
-		map("<leader>cci", vim.lsp.buf.incoming_calls, "Incoming")
-		map("<leader>cco", vim.lsp.buf.outgoing_calls, "Outgoing")
 
 		map("<leader>cD", vim.lsp.buf.definition, "Goto definition")
 		map("<leader>cT", vim.lsp.buf.type_definition, "Goto type definition")

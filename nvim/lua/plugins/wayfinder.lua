@@ -25,6 +25,8 @@ return {
 		{ "<leader>cfd", "<cmd>Wayfinder refs definition<cr>", desc = "Definition(s)" },
 		{ "<leader>cfr", "<cmd>Wayfinder refs references<cr>", desc = "Reference(s)" },
 		{ "<leader>cfi", "<cmd>Wayfinder refs implementations<cr>", desc = "Implementation(s)" },
+		{ "<leader>cci", "<cmd>Wayfinder flow callers<cr>", desc = "Incoming" },
+		{ "<leader>cco", "<cmd>Wayfinder flow<cr>", desc = "Outgoing" },
 	},
 	opts = {},
 }
