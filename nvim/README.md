@@ -54,7 +54,7 @@ You can also run these manually:
 | **Formatting** | conform.nvim |
 | **Linting** | nvim-lint |
 | **Syntax** | nvim-treesitter, nvim-ts-autotag |
-| **UI** | noice.nvim, lualine.nvim, which-key.nvim, vim-illuminate, neoscroll, blink-indent.lua, lspsaga.nvim, lsp-lines.nvim |
+| **UI** | noice.nvim, lualine.nvim, which-key.nvim, vim-illuminate, neoscroll, blink-indent.lua, lsp-lines.nvim |
 | **File management** | telescope.nvim, telescope-fzf-native.nvim, neo-tree.nvim |
 | **Git** | gitsigns.nvim, lazygit.nvim |
 | **Debugging / testing** | nvim-dap, nvim-dap-go, neotest, neotest-golang |
