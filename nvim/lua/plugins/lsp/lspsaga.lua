@@ -57,11 +57,6 @@ return {
 			{ desc = "Workspace diagnostic(s)" }
 		)
 
-		keymap.set("n", "<leader>cfa", "<cmd>Lspsaga finder def+ref+imp<CR>", { desc = "All" })
-		keymap.set("n", "<leader>cfd", "<cmd>Lspsaga finder def<CR>", { desc = "Definition(s)" })
-		keymap.set("n", "<leader>cfr", "<cmd>Lspsaga finder ref<CR>", { desc = "Reference(s)" })
-		keymap.set("n", "<leader>cfi", "<cmd>Lspsaga finder imp<CR>", { desc = "Implementation(s)" })
-
 		-- FIX: LSP errors
 		keymap.set("n", "<leader>cio", "<cmd>Lspsaga outline<CR>", { desc = "Outline" })
 	end,
