@@ -32,6 +32,7 @@ RUN apt-get update && \
 	curl \
 	gettext \
 	git \
+	inotify-tools \
 	libtool \
 	libtool-bin \
 	autoconf \
