@@ -28,8 +28,15 @@ return {
 		opts.desc = "Toggle inlay hints"
 		keymap.set("n", "<leader>ch", toggle_inlay_hints, opts)
 
-		opts.desc = "Restart LSP"
-		keymap.set("n", "<leader>sr", "<cmd>lsp restart<CR>", opts) -- mapping to restart lsp if necessary
+		-- Reload everything after code generation: buffers changed on disk, the
+		-- language servers, and the linter's diagnostics, which a restart of the
+		-- servers alone leaves in place (they belong to nvim-lint, not the LSP).
+		opts.desc = "Reload buffers, LSP and lint"
+		keymap.set("n", "<leader>sr", function()
+			vim.cmd("checktime")
+			vim.cmd("lsp restart")
+			vim.cmd("silent! Lint")
+		end, opts)
 
 		-- Neovim's own LSP and diagnostics; peek, hover, references and calls
 		-- are wayfinder's (plugins/wayfinder.lua)
@@ -90,6 +97,14 @@ return {
 		-- configure go server
 		vim.lsp.config("gopls", {
 			cmd = { "gopls" },
+			-- Neovim turns file watching off on Linux, so gopls never learns about
+			-- files changed on disk that are not open, such as generated code. With
+			-- inotifywait installed (inotify-tools) the watcher is cheap.
+			capabilities = {
+				workspace = {
+					didChangeWatchedFiles = { dynamicRegistration = true },
+				},
+			},
 			settings = {
 				gopls = {
 					gofumpt = false,

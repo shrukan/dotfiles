@@ -80,8 +80,10 @@ return {
 			end,
 		})
 
-		vim.keymap.set("n", "<leader>cl", function()
+		vim.api.nvim_create_user_command("Lint", function()
 			lint.try_lint(nil, { cwd = get_lint_cwd() })
-		end, { desc = "Trigger linting for current file" })
+		end, { desc = "Lint the current buffer" })
+
+		vim.keymap.set("n", "<leader>cl", "<cmd>Lint<CR>", { desc = "Trigger linting for current file" })
 	end,
 }
