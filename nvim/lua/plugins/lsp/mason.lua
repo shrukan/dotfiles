@@ -76,7 +76,6 @@ return {
 				"prettier", -- web
 				"stylua", -- lua
 				"shfmt", -- bash
-				"mbake", -- makefile
 
 				-- linters
 				"eslint_d", -- web

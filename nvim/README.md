@@ -13,7 +13,7 @@ These must be installed on your system before the config will work fully:
 | [neovim](https://neovim.io/) (0.10+) | Editor |
 | [git](https://git-scm.com/) | Plugin management, gitsigns.nvim |
 | [go](https://go.dev/) | gopls, golangci-lint, delve, neotest |
-| [python3](https://www.python.org/) + pip + venv | zuban, ruff, mbake |
+| [python3](https://www.python.org/) + pip + venv | zuban, ruff |
 | [node](https://nodejs.org/) + npm | typescript-language-server, eslint_d, angular-language-server |
 | [templ](https://github.com/a-h/templ) | templ LSP server |
 | [lazygit](https://github.com/jesseduffield/lazygit) | lazygit.nvim plugin |
