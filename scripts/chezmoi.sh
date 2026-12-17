@@ -8,6 +8,13 @@ INSTALL_DIR="$HOME/.local/bin"
 CHEZMOI_INSTALL_SCRIPT_URL="https://get.chezmoi.io"
 CHEZMOI_BIN_NAME="chezmoi"
 
+# versions.env at the repo root (not there in the nvim-env image, where the
+# build args are already in the environment)
+versions_sh="$(dirname "$0")/versions.sh"
+# shellcheck source-path=SCRIPTDIR source=versions.sh
+[ ! -f "$versions_sh" ] || . "$versions_sh"
+: "${CHEZMOI_VERSION:?not set, see versions.env}"
+
 # --- Functions ---
 
 # Function to check if a command exists
@@ -47,7 +54,7 @@ echo "Chezmoi not found. Attempting to install..."
 
 # 2. Attempt to install chezmoi using its official script
 echo "Downloading and running the official chezmoi installation script..."
-if ! curl -fsLS "$CHEZMOI_INSTALL_SCRIPT_URL" | sh -s -- -b "$INSTALL_DIR"; then
+if ! curl -fsLS "$CHEZMOI_INSTALL_SCRIPT_URL" | sh -s -- -b "$INSTALL_DIR" -t "$CHEZMOI_VERSION"; then
 	echo "ERROR: Failed to download or execute the chezmoi installation script."
 	echo "Please check your internet connection or try installing manually from $CHEZMOI_INSTALL_SCRIPT_URL"
 	exit 1

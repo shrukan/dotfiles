@@ -1,9 +1,11 @@
 # Dockerfile for Neovim image with all the dependencies for offline use.
 #
+# Build it with `task docker:nvim:build`: the tool versions come from
+# versions.env as build args, and this file has no defaults of its own.
+#
 # GO_VERSION must be at least the highest `go` directive of every project you
 # open in the container: gopls, golangci-lint and delve are built with it, and
-# GOTOOLCHAIN=local forbids downloading a newer toolchain at run time. Its
-# default is in scripts/nvim-deps.sh.
+# GOTOOLCHAIN=local forbids downloading a newer toolchain at run time.
 
 FROM debian:trixie-slim
 
@@ -13,19 +15,8 @@ ENV TZ=Europe/Zurich
 
 ENV PATH="/usr/local/go/bin:${PATH}"
 
-ARG NVIM_VERSION='v0.13.0'
-ARG GOPLS_VERSION='v0.25.0'
-ARG GOLANGCI_LINT_VERSION='v2.16.0'
-ARG DELVE_VERSION='v1.27.2'
-ARG CHEZMOI_VERSION='v2.75.0'
-
-# What nvim-deps.sh installs has its versions there. These only override them
-# (--build-arg GO_VERSION=x.y.z); left empty, the script's defaults apply.
-ARG GO_VERSION
-ARG LAZYGIT_VERSION
-ARG NODE_VERSION
-ARG TEMPL_VERSION
-ARG TREE_SITTER_VERSION
+# Each version ARG is declared right before the step that uses it: a changed
+# value then only rebuilds from that step on, not Neovim and everything after.
 
 # --- System Setup & Core Build Dependencies ---
 RUN apt-get update && \
@@ -56,6 +47,7 @@ RUN apt-get update && \
 ENV HOME=/root
 
 # --- Install Neovim from source ---
+ARG NVIM_VERSION
 COPY scripts/nvim.sh /usr/local/bin/nvim.sh
 RUN chmod +x /usr/local/bin/nvim.sh \
 	&& nvim.sh /usr/local "${NVIM_VERSION}" \
@@ -65,19 +57,28 @@ RUN chmod +x /usr/local/bin/nvim.sh \
 COPY scripts/nvim-deps.sh /usr/local/bin/nvim-deps.sh
 RUN chmod +x /usr/local/bin/nvim-deps.sh
 # build args reach RUN as environment variables, which nvim-deps.sh reads
+ARG GO_VERSION
+ARG NODE_VERSION
+ARG LAZYGIT_VERSION
+ARG TEMPL_VERSION
+ARG TREE_SITTER_VERSION
 RUN nvim-deps.sh \
 	&& rm /usr/local/bin/nvim-deps.sh
 
 # --- Go tools, built with the image's Go ---
 # Installed here rather than by Mason, so they are pinned and built with the
 # same Go as the projects they analyse. mason.lua skips tools already on PATH.
-RUN GOBIN=/usr/local/bin go install golang.org/x/tools/gopls@${GOPLS_VERSION} \
-	&& GOBIN=/usr/local/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION} \
-	&& GOBIN=/usr/local/bin go install github.com/go-delve/delve/cmd/dlv@${DELVE_VERSION} \
+ARG GOPLS_VERSION
+ARG GOLANGCI_LINT_VERSION
+ARG DELVE_VERSION
+RUN GOBIN=/usr/local/bin go install golang.org/x/tools/gopls@${GOPLS_VERSION:?missing build arg} \
+	&& GOBIN=/usr/local/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION:?missing build arg} \
+	&& GOBIN=/usr/local/bin go install github.com/go-delve/delve/cmd/dlv@${DELVE_VERSION:?missing build arg} \
 	&& go clean -modcache -cache
 
 # --- Install chezmoi ---
-RUN sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin -t "${CHEZMOI_VERSION}"
+ARG CHEZMOI_VERSION
+RUN sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin -t "${CHEZMOI_VERSION:?missing build arg}"
 
 # --- Copy neovim config ---
 COPY /nvim /root/.config/nvim

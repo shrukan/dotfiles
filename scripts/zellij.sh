@@ -12,8 +12,14 @@ BASH_COMPLETION_DIR="/etc/bash_completion.d"
 ZSH_COMPLETION_DIR="/usr/local/share/zsh/site-functions"
 
 # GitHub release
-ZELLIJ_VERSION="0.44.3"
 ZELLIJ_REPO="zellij-org/zellij"
+
+# versions.env at the repo root (not there in the nvim-env image, where the
+# build args are already in the environment)
+versions_sh="$(dirname "$0")/versions.sh"
+# shellcheck source-path=SCRIPTDIR source=versions.sh
+[ ! -f "$versions_sh" ] || . "$versions_sh"
+: "${ZELLIJ_VERSION:?not set, see versions.env}"
 
 # --- Functions ---
 

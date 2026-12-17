@@ -6,8 +6,14 @@ set -e
 # --- Configuration ---
 INSTALL_DIR="$HOME/.local/bin"
 PREK_INSTALL_SCRIPT_URL="https://github.com/j178/prek/releases/download"
-PREK_VERSION="0.3.11"
 PREK_BIN_NAME="prek"
+
+# versions.env at the repo root (not there in the nvim-env image, where the
+# build args are already in the environment)
+versions_sh="$(dirname "$0")/versions.sh"
+# shellcheck source-path=SCRIPTDIR source=versions.sh
+[ ! -f "$versions_sh" ] || . "$versions_sh"
+: "${PREK_VERSION:?not set, see versions.env}"
 
 # --- Functions ---
 

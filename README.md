@@ -100,6 +100,9 @@ All installation scripts follow a consistent pattern:
 
 * Run without arguments to install
 * Run with `--uninstall` to remove
+* Versions come from `versions.env` at the repo root, the one list of every
+  pinned tool version (also for the nvim-env image). An environment variable of
+  the same name overrides one: `ZELLIJ_VERSION=x.y.z ./scripts/zellij.sh`
 
 | Script | Description |
 |---|---|
@@ -108,7 +111,7 @@ All installation scripts follow a consistent pattern:
 | `./scripts/alacritty.sh` | Install/uninstall alacritty |
 | `./scripts/fonts.sh` | Install/uninstall configured fonts |
 | `./scripts/nvim-deps.sh` | Install/uninstall Neovim runtime dependencies (fzf, ripgrep, lazygit, Go, Node.js, uv, templ, tree-sitter-cli) |
-| `./scripts/nvim.sh [PREFIX] [VERSION]` | Install/uninstall neovim from source |
+| `./scripts/nvim.sh [PREFIX] [VERSION]` | Install/uninstall neovim from source (VERSION defaults to `NVIM_VERSION`) |
 | `./scripts/zellij.sh` | Install/uninstall zellij |
 | `./scripts/task.sh` | Install/uninstall task |
 
@@ -173,7 +176,7 @@ image: the container uses whatever Go setup the calling shell has (see below).
 
 **Go version.** gopls, golangci-lint and delve are built with the image's Go,
 and they can only analyse code whose `go` directive is not newer than that.
-The default is in `scripts/nvim-deps.sh`; if a project needs a newer one,
+The default is `GO_VERSION` in `versions.env`; if a project needs a newer one,
 build with a `GO_VERSION` at least as new as every project you open:
 
 ```bash

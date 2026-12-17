@@ -17,6 +17,10 @@ file into chezmoi, `task diff` to preview, `task apply` to apply. Tasks prefixed
   removes. They use `set -e`, detect dnf vs apt, and install to `~/.local/bin`
   (nvim uses `$INSTALL_PREFIX`). A new tool means a new script plus entries in
   `Taskfile.yml`, `install:all`, and the README.
+- **Versions**: every pinned version lives in `versions.env`, nowhere else.
+  Scripts load it via `scripts/versions.sh`, the Taskfile via `dotenv`, and the
+  nvim-env image gets build args from `task docker:nvim:build` (the Dockerfile
+  has no defaults).
 - **Neovim** uses plain lazy.nvim (not LazyVim); each plugin gets its own
   file under `nvim/lua/plugins/`. Mason handles LSPs, formatters, and
   linters. Keep the Prerequisites section of `nvim/README.md` current.

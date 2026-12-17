@@ -5,7 +5,14 @@ set -e
 
 # --- Configuration ---
 INSTALL_PREFIX="$1"
-NVIM_VERSION="$2"
+
+# versions.env at the repo root (not there in the nvim-env image, where the
+# build args are already in the environment)
+versions_sh="$(dirname "$0")/versions.sh"
+# shellcheck source-path=SCRIPTDIR source=versions.sh
+[ ! -f "$versions_sh" ] || . "$versions_sh"
+# the second argument, else versions.env
+NVIM_VERSION="${2:-${NVIM_VERSION:-}}"
 # Directory where Neovim will be cloned
 CLONE_DIR="/tmp/nvim_build_source"
 
@@ -80,6 +87,7 @@ if [[ "$1" == "--uninstall" ]]; then
 fi
 
 echo "--- Neovim Installation from Source Script ---"
+: "${NVIM_VERSION:?not set: pass it as the second argument, or see versions.env}"
 echo "Targeting installation prefix: $INSTALL_PREFIX"
 echo "Building Neovim version: $NVIM_VERSION"
 

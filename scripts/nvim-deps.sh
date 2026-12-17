@@ -16,14 +16,17 @@ RPM_RUNTIME_DEPS=(
 	curl tar unzip fzf ripgrep tree git xclip tzdata openssh-client
 )
 
-# Tool versions: the only place they are set, also for the nvim-env image.
-# An environment variable of the same name overrides one (the Dockerfile's
-# build args arrive that way).
-GO_VERSION="${GO_VERSION:-1.27.5}"
-NODE_VERSION="${NODE_VERSION:-26.15.0}"
-LAZYGIT_VERSION="${LAZYGIT_VERSION:-0.68.0}"
-TEMPL_VERSION="${TEMPL_VERSION:-0.3.1001}"
-TREE_SITTER_VERSION="${TREE_SITTER_VERSION:-0.27.3}"
+# versions.env at the repo root (not there in the nvim-env image, where the
+# build args are already in the environment)
+versions_sh="$(dirname "$0")/versions.sh"
+# shellcheck source-path=SCRIPTDIR source=versions.sh
+[ ! -f "$versions_sh" ] || . "$versions_sh"
+for v in GO_VERSION NODE_VERSION LAZYGIT_VERSION TEMPL_VERSION TREE_SITTER_VERSION; do
+	if [ -z "${!v:-}" ]; then
+		echo "ERROR: $v is not set, see versions.env" >&2
+		exit 1
+	fi
+done
 
 # --- Functions ---
 

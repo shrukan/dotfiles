@@ -7,7 +7,13 @@ set -e
 INSTALL_DIR="$HOME/.local/bin"
 TASK_BIN_NAME="task"
 TASK_REPO="go-task/task"
-TASK_VERSION="3.50.0"
+
+# versions.env at the repo root (not there in the nvim-env image, where the
+# build args are already in the environment)
+versions_sh="$(dirname "$0")/versions.sh"
+# shellcheck source-path=SCRIPTDIR source=versions.sh
+[ ! -f "$versions_sh" ] || . "$versions_sh"
+: "${TASK_VERSION:?not set, see versions.env}"
 
 # Autocompletion directories
 # For bash, typically /etc/bash_completion.d/ or ~/.bash_completion (if sourced)
