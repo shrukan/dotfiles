@@ -105,6 +105,12 @@ fi
 echo "Build dependencies installed."
 
 # 2. Clone/Update Neovim Repository
+# A directory without .git is the rest of an interrupted cleanup: start over.
+if [ -d "$CLONE_DIR" ] && [ ! -d "$CLONE_DIR/.git" ]; then
+	echo "Removing incomplete source directory: $CLONE_DIR"
+	run_as_sudo rm -rf "$CLONE_DIR"
+fi
+
 if [ -d "$CLONE_DIR" ]; then
 	echo "Neovim source directory already exists. Pulling latest changes..."
 	cd "$CLONE_DIR"
