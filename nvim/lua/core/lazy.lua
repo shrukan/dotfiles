@@ -38,6 +38,12 @@ require("lazy").setup({
 		enabled = not vim.g.offline,
 		notify = false,
 	},
+	-- Without "packspec": lazy cannot parse the newer pkg.json format (a list of
+	-- dependencies, as nvim-dap-view ships). The error aborts the install
+	-- midway, so every plugin's build step (fzf-native's make, ...) is skipped.
+	pkg = {
+		sources = { "lazy", "rockspec" },
+	},
 	-- my own plugins come from their local checkout where there is one (to
 	-- develop them), else from GitHub
 	dev = {
