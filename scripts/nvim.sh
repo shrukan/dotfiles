@@ -130,8 +130,9 @@ echo "Installing Neovim to $INSTALL_PREFIX/bin (this may require sudo)..."
 run_as_sudo make install
 
 # 5. Clean up source directory
+# with sudo too: `make install` writes some build files (help tags) as root
 echo "Cleaning up Neovim build source files..."
-rm -rf "$CLONE_DIR"
+run_as_sudo rm -rf "$CLONE_DIR"
 
 # 6. Verify Installation
 echo "Verifying Neovim installation..."
