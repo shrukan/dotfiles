@@ -104,12 +104,10 @@ tasks:
 
   docker:nvim:build:
     desc: "Build the Neovim Docker image (GO_VERSION=x.y.z to match your projects)"
-    vars:
-      GO_VERSION: '{{.GO_VERSION | default "1.27.5"}}'
     cmds:
       - task: _container
         vars:
-          CLI_ARGS: build --build-arg GO_VERSION={{.GO_VERSION}} -t nvim-env -f nvim-docker/Dockerfile .
+          CLI_ARGS: build {{if .GO_VERSION}}--build-arg GO_VERSION={{.GO_VERSION}} {{end}}-t nvim-env -f nvim-docker/Dockerfile .
 
   docker:nvim:run:
     desc: "Run Neovim in the container (WORKSPACE=dir holding go.work, default: current dir)"

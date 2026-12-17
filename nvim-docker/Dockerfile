@@ -2,7 +2,8 @@
 #
 # GO_VERSION must be at least the highest `go` directive of every project you
 # open in the container: gopls, golangci-lint and delve are built with it, and
-# GOTOOLCHAIN=local forbids downloading a newer toolchain at run time.
+# GOTOOLCHAIN=local forbids downloading a newer toolchain at run time. Its
+# default is in scripts/nvim-deps.sh.
 
 FROM debian:trixie-slim
 
@@ -13,15 +14,18 @@ ENV TZ=Europe/Zurich
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 ARG NVIM_VERSION='v0.13.0'
-ARG GO_VERSION='1.27.5'
 ARG GOPLS_VERSION='v0.25.0'
 ARG GOLANGCI_LINT_VERSION='v2.16.0'
 ARG DELVE_VERSION='v1.27.2'
 ARG CHEZMOI_VERSION='v2.75.0'
-ARG LAZYGIT_VERSION='0.68.0'
-ARG NODE_VERSION='26.15.0'
-ARG TEMPL_VERSION="0.3.1001"
-ARG TREE_SITTER_VERSION='0.27.3'
+
+# What nvim-deps.sh installs has its versions there. These only override them
+# (--build-arg GO_VERSION=x.y.z); left empty, the script's defaults apply.
+ARG GO_VERSION
+ARG LAZYGIT_VERSION
+ARG NODE_VERSION
+ARG TEMPL_VERSION
+ARG TREE_SITTER_VERSION
 
 # --- System Setup & Core Build Dependencies ---
 RUN apt-get update && \
@@ -60,11 +64,7 @@ RUN chmod +x /usr/local/bin/nvim.sh \
 # --- Install Neovim runtime dependencies (fzf, ripgrep, Go, Node.js, uv, lazygit, templ, tree-sitter-cli) ---
 COPY scripts/nvim-deps.sh /usr/local/bin/nvim-deps.sh
 RUN chmod +x /usr/local/bin/nvim-deps.sh
-ENV GO_VERSION=${GO_VERSION} \
-	LAZYGIT_VERSION=${LAZYGIT_VERSION} \
-	NODE_VERSION=${NODE_VERSION} \
-	TEMPL_VERSION=${TEMPL_VERSION} \
-	TREE_SITTER_VERSION=${TREE_SITTER_VERSION}
+# build args reach RUN as environment variables, which nvim-deps.sh reads
 RUN nvim-deps.sh \
 	&& rm /usr/local/bin/nvim-deps.sh
 

@@ -16,8 +16,9 @@ RPM_RUNTIME_DEPS=(
 	curl tar unzip fzf ripgrep tree git xclip tzdata openssh-client
 )
 
-# Tool versions (keep in sync with Dockerfile)
-# Can be overridden via environment variables (used by Dockerfile)
+# Tool versions: the only place they are set, also for the nvim-env image.
+# An environment variable of the same name overrides one (the Dockerfile's
+# build args arrive that way).
 GO_VERSION="${GO_VERSION:-1.27.5}"
 NODE_VERSION="${NODE_VERSION:-26.15.0}"
 LAZYGIT_VERSION="${LAZYGIT_VERSION:-0.68.0}"

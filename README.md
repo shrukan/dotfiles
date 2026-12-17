@@ -173,10 +173,11 @@ image: the container uses whatever Go setup the calling shell has (see below).
 
 **Go version.** gopls, golangci-lint and delve are built with the image's Go,
 and they can only analyse code whose `go` directive is not newer than that.
-Build with a `GO_VERSION` at least as new as every project you open:
+The default is in `scripts/nvim-deps.sh`; if a project needs a newer one,
+build with a `GO_VERSION` at least as new as every project you open:
 
 ```bash
-task docker:nvim:build GO_VERSION=1.27.5
+task docker:nvim:build GO_VERSION=x.y.z
 ```
 
 ### On the online machine
