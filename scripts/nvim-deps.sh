@@ -4,7 +4,7 @@
 set -e
 
 # --- Configuration ---
-# Runtime dependencies for Neovim config (extracted from nvim-docker/Dockerfile)
+# Runtime dependencies for Neovim config (extracted from nvim-env/Dockerfile)
 
 # Debian/Ubuntu runtime packages
 DEBIAN_RUNTIME_DEPS=(

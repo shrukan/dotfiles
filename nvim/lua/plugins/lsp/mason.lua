@@ -22,7 +22,7 @@ return {
 		end
 
 		-- true when bin is on PATH from outside Mason, e.g. built into the
-		-- nvim-docker image with the image's Go; Mason then leaves it alone
+		-- nvim-env image with the image's Go; Mason then leaves it alone
 		local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
 		local from_system = function(bin)
 			local path = vim.fn.exepath(bin)

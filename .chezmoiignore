@@ -11,7 +11,7 @@
 /README.md
 /Taskfile.yml
 /prek.toml
-/nvim-docker
+/nvim-env
 /scripts
 
 # The Neovim config lives in /nvim and is linked from ~/.config/nvim by
@@ -19,6 +19,6 @@
 /nvim
 /nvim/**
 
-# Exported nvim-docker image (task docker:nvim:save); gitignored, but chezmoi
+# Exported nvim-env image (task nvim-env:save); gitignored, but chezmoi
 # does not read .gitignore.
 /nvim-env.tar.gz

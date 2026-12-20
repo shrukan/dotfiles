@@ -10,7 +10,7 @@ rules:
         "repo",
         "scripts",
         "task",
-        "docker",
+        "nvim-env",
         "readme",
         "chezmoi",
         "nvim",

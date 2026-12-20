@@ -19,7 +19,7 @@ file into chezmoi, `task diff` to preview, `task apply` to apply. Tasks prefixed
   `Taskfile.yml`, `install:all`, and the README.
 - **Versions**: every pinned version lives in `versions.env`, nowhere else.
   Scripts load it via `scripts/versions.sh`, the Taskfile via `dotenv`, and the
-  nvim-env image gets build args from `task docker:nvim:build` (the Dockerfile
+  nvim-env image gets build args from `task nvim-env:build` (the Dockerfile
   has no defaults).
 - **Neovim** uses plain lazy.nvim (not LazyVim); each plugin gets its own
   file under `nvim/lua/plugins/`. Mason handles LSPs, formatters, and
@@ -27,10 +27,10 @@ file into chezmoi, `task diff` to preview, `task apply` to apply. Tasks prefixed
 - **Fonts** live in `scripts/fonts.sh` — updating one means updating the README
   font table too.
 - **Git**: Conventional Commits, enforced by commitlint. Scopes: `repo`,
-  `scripts`, `task`, `docker`, `readme`, `chezmoi`, `nvim`, `alacritty`.
+  `scripts`, `task`, `nvim-env`, `readme`, `chezmoi`, `nvim`, `alacritty`.
   Pre-commit hooks run via prek.
 
 ## Gotchas
 
-- `nvim-docker/Dockerfile` builds from the repo root, so it copies everything —
+- `nvim-env/Dockerfile` builds from the repo root, so it copies everything —
   including the nvim config.

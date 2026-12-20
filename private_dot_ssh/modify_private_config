@@ -3,7 +3,7 @@
 # entries stay as they are: only "AddKeysToAgent yes" is put at the top, where it
 # applies to every host, and only when the file does not set AddKeysToAgent yet.
 # The first ssh use on the host then loads the key into the agent, so the
-# nvim-env container (nvim-docker/run.sh) can sign with it.
+# nvim-env container (nvim-env/run.sh) can sign with it.
 contents="$(cat)"
 if ! printf '%s\n' "$contents" | grep -qi '^[[:space:]]*AddKeysToAgent'; then
 	printf '# Load keys into the ssh agent on first use (added by chezmoi, dotfiles)\nAddKeysToAgent yes\n'

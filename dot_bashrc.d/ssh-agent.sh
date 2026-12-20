@@ -1,7 +1,7 @@
 #!/bin/bash
 # Point SSH_AUTH_SOCK at a running ssh agent when the session was not told
 # about one, as when logged in over ssh or on a tty while a desktop agent runs.
-# The same agents nvim-docker/run.sh looks for, in the same order: the one
+# The same agents nvim-env/run.sh looks for, in the same order: the one
 # already in SSH_AUTH_SOCK (desktop session, ssh -A), GNOME's (gcr,
 # gnome-keyring), Debian/Ubuntu's ssh-agent.service, then the one run.sh starts
 # when it finds none (NVIM_ENV_SSH_AGENT). Nothing is started here: host ssh

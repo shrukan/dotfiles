@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start the nvim-env container for the current directory.
 #
-#   nvim-docker/run.sh [--offline] [--workspace DIR] [--image NAME] [--] [cmd...]
+#   nvim-env/run.sh [--offline] [--workspace DIR] [--image NAME] [--] [cmd...]
 #
 # The workspace (default: the current directory) is mounted at its own absolute
 # path, so relative go.work entries, gopls and error messages see the same
@@ -181,7 +181,7 @@ start_ssh_agent() {
 		systemctl --user stop "$unit" >/dev/null 2>&1 || true # one whose socket does not answer
 		systemctl --user reset-failed "$unit" >/dev/null 2>&1 || true
 		if systemd-run --user --quiet --collect --unit="$unit" \
-			--description="ssh agent for nvim-env (nvim-docker/run.sh)" \
+			--description="ssh agent for nvim-env (nvim-env/run.sh)" \
 			-- "$(command -v ssh-agent)" -D -a "$sock" >/dev/null 2>&1; then
 			for i in $(seq 1 50); do # it creates the socket just after starting
 				if [ -S "$sock" ]; then return 0; fi

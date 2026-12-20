@@ -2,5 +2,5 @@
 /.serena
 /.tokensave
 
-# exported nvim-docker image (task docker:nvim:save)
+# exported nvim-env image (task nvim-env:save)
 /nvim-env.tar.gz

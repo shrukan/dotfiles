@@ -169,7 +169,7 @@ Shell functions for AI coding assistants are provided in `dot_bashrc.d/ai-tools.
 
 ## Dockerized Neovim (offline)
 
-The image in `nvim-docker/` holds Neovim, the config, all plugins, Mason tools,
+The image in `nvim-env/` holds Neovim, the config, all plugins, Mason tools,
 Tree-sitter parsers and the Go tools. It uses podman when installed, docker otherwise.
 Inside, `NVIM_OFFLINE=1` stops every download. Go modules are not part of the
 image: the container uses whatever Go setup the calling shell has (see below).
@@ -180,15 +180,15 @@ The default is `GO_VERSION` in `versions.env`; if a project needs a newer one,
 build with a `GO_VERSION` at least as new as every project you open:
 
 ```bash
-task docker:nvim:build GO_VERSION=x.y.z
+task nvim-env:build GO_VERSION=x.y.z
 ```
 
 ### On the online machine
 
 ```bash
-task docker:nvim:build
-task docker:nvim:save                                   # -> nvim-env.tar.gz
-task docker:nvim:test-offline WORKSPACE=~/src/workspace # check with --network none
+task nvim-env:build
+task nvim-env:save                                   # -> nvim-env.tar.gz
+task nvim-env:test-offline WORKSPACE=~/src/workspace # check with --network none
 ```
 
 `WORKSPACE` is the directory holding `go.work` (or the project's `go.mod`). It is
@@ -196,11 +196,11 @@ mounted at the same absolute path, so relative `go.work` paths resolve.
 Run the tasks from inside the project (`task -d ~/.dotfiles ...`) so the
 container starts there.
 
-**On the airgapped machine** only `nvim-env.tar.gz` and `nvim-docker/run.sh`
+**On the airgapped machine** only `nvim-env.tar.gz` and `nvim-env/run.sh`
 are needed; neither task nor this repository:
 
 ```bash
-gunzip -c nvim-env.tar.gz | podman load        # or: task docker:nvim:load
+gunzip -c nvim-env.tar.gz | podman load        # or: task nvim-env:load
 cd ~/src/workspace/myproject
 ./run.sh --workspace ~/src/workspace
 ```
@@ -217,7 +217,7 @@ the image defaults (`GOPROXY=off`, `GOSUMDB=off`, `GOTOOLCHAIN=local`). So:
   inside the mounted workspace. `GOROOT` and `PATH` are not forwarded; the
   image brings its own Go, which must be at least the bundle's Go version.
 
-`run.sh --help` lists its options; the `docker:nvim:run`, `shell` and
+`run.sh --help` lists its options; the `nvim-env:run`, `shell` and
 `test-offline` tasks call it.
 
 **As `nvim` everywhere.** Installed under the name `nvim`, the script passes

@@ -1,6 +1,6 @@
 # Dockerfile for Neovim image with all the dependencies for offline use.
 #
-# Build it with `task docker:nvim:build`: the tool versions come from
+# Build it with `task nvim-env:build`: the tool versions come from
 # versions.env as build args, and this file has no defaults of its own.
 #
 # GO_VERSION must be at least the highest `go` directive of every project you
@@ -84,7 +84,7 @@ RUN sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin -t "${CHEZMOI_VERS
 COPY /nvim /root/.config/nvim
 
 # --- Neovim Config Setup ---
-COPY ./nvim-docker/setup-nvim-in-container.sh /usr/local/bin/setup-nvim-in-container.sh
+COPY ./nvim-env/setup-nvim-in-container.sh /usr/local/bin/setup-nvim-in-container.sh
 RUN chmod +x /usr/local/bin/setup-nvim-in-container.sh \
 	&& setup-nvim-in-container.sh \
 	&& rm /usr/local/bin/setup-nvim-in-container.sh

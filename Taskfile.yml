@@ -105,8 +105,8 @@ tasks:
         vars:
           CLI_ARGS: "add {{.TARGET}}"
 
-  docker:nvim:build:
-    desc: "Build the Neovim Docker image (GO_VERSION=x.y.z to match your projects)"
+  nvim-env:build:
+    desc: "Build the nvim-env image (GO_VERSION=x.y.z to match your projects)"
     cmds:
       - task: _container
         vars:
@@ -122,9 +122,9 @@ tasks:
             --build-arg GOLANGCI_LINT_VERSION={{.GOLANGCI_LINT_VERSION}}
             --build-arg DELVE_VERSION={{.DELVE_VERSION}}
             --build-arg CHEZMOI_VERSION={{.CHEZMOI_VERSION}}
-            -t nvim-env -f nvim-docker/Dockerfile .
+            -t nvim-env -f nvim-env/Dockerfile .
 
-  docker:nvim:run:
+  nvim-env:run:
     desc: "Run Neovim in the container (WORKSPACE=dir holding go.work, default: current dir)"
     cmds:
       - task: _nvim_container
@@ -133,8 +133,8 @@ tasks:
           WORKSPACE: "{{.WORKSPACE}}"
           NETWORK: "{{.NETWORK}}"
 
-  docker:nvim:shell:
-    desc: "Run a shell inside the Neovim container for debugging/exploration"
+  nvim-env:shell:
+    desc: "Run a shell inside the nvim-env container for debugging/exploration"
     cmds:
       - task: _nvim_container
         vars:
@@ -142,7 +142,7 @@ tasks:
           WORKSPACE: "{{.WORKSPACE}}"
           NETWORK: "{{.NETWORK}}"
 
-  docker:nvim:test-offline:
+  nvim-env:test-offline:
     desc: "Run Neovim in the container without network, as on the airgapped system"
     cmds:
       - task: _nvim_container
@@ -151,14 +151,14 @@ tasks:
           WORKSPACE: "{{.WORKSPACE}}"
           NETWORK: none
 
-  docker:nvim:save:
+  nvim-env:save:
     desc: "Export the image to nvim-env.tar.gz for the airgapped system"
     cmds:
       - task: _container
         vars:
           CLI_ARGS: save nvim-env | gzip > nvim-env.tar.gz
 
-  docker:nvim:load:
+  nvim-env:load:
     desc: "Import nvim-env.tar.gz on the airgapped system"
     cmds:
       - gunzip -c nvim-env.tar.gz | {{.ENGINE}} load
@@ -174,11 +174,11 @@ tasks:
     cmds:
       - "{{.ENGINE}} {{.CLI_ARGS}}"
 
-  # The mounts and environment are documented in nvim-docker/run.sh.
+  # The mounts and environment are documented in nvim-env/run.sh.
   _nvim_container:
     internal: true
     dir: "{{.USER_WORKING_DIR}}"
     vars:
       WORKSPACE: '{{.WORKSPACE | default .USER_WORKING_DIR}}'
     cmds:
-      - '"{{.ROOT_DIR}}/nvim-docker/run.sh" {{if eq .NETWORK "none"}}--offline{{end}} --workspace "{{.WORKSPACE}}" -- {{.CMD}}'
+      - '"{{.ROOT_DIR}}/nvim-env/run.sh" {{if eq .NETWORK "none"}}--offline{{end}} --workspace "{{.WORKSPACE}}" -- {{.CMD}}'
