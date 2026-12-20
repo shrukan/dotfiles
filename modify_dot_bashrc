@@ -1,0 +1,24 @@
+#!/bin/sh
+# chezmoi passes the current ~/.bashrc on stdin and writes back stdout. The file
+# itself stays the distribution's: only a loader for ~/.bashrc.d is appended,
+# and only when nothing in it mentions .bashrc.d yet (Fedora's default bashrc
+# already loads it; Ubuntu's does not).
+contents="$(cat)"
+printf '%s\n' "$contents"
+case "$contents" in
+*.bashrc.d*) ;;
+*)
+	cat <<'EOF'
+
+# User specific aliases and functions (added by chezmoi, dotfiles)
+if [ -d ~/.bashrc.d ]; then
+	for rc in ~/.bashrc.d/*; do
+		if [ -f "$rc" ]; then
+			. "$rc"
+		fi
+	done
+	unset rc
+fi
+EOF
+	;;
+esac

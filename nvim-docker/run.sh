@@ -37,8 +37,14 @@
 #                     ~/go/pkg/mod); skipped when the directory does not exist
 #   CONTAINER_ENGINE  podman or docker (default: podman when installed)
 #
-# Also forwarded, for git: the ssh agent (SSH_AUTH_SOCK), which must hold the
-# keys (ssh-add); from ~/.ssh only config, known_hosts and *.pub, read-only, so
+#   NVIM_ENV_SSH_AGENT  socket of the ssh agent this script starts when it
+#                     finds none (default: $XDG_RUNTIME_DIR/ssh-agent.socket,
+#                     else ~/.ssh/ssh-agent.socket)
+#
+# Also forwarded, for git: an ssh agent, which must hold the keys: the one in
+# SSH_AUTH_SOCK, else a running desktop or system agent, else one started here
+# (with a terminal and network; keys are then loaded with ssh-add, which asks
+# for their passphrases); from ~/.ssh only config, known_hosts and *.pub, read-only, so
 # host aliases, ports and IdentityFile entries work without private key files;
 # the git config (~/.gitconfig, ~/.config/git) for name and email; and the
 # host's CA bundle (SSL_CERT_FILE, else the system bundle), so an
@@ -150,6 +156,82 @@ if [ -z "$cabundle" ]; then
 	done
 fi
 
+# The ssh agent that git over ssh in the container signs with: private keys are
+# never mounted. Of the agents that answer, the first holding keys wins, else
+# the first: SSH_AUTH_SOCK (a desktop session, ssh -A), then agents a session
+# over ssh or on a tty is not told about: GNOME's (gcr, gnome-keyring),
+# Debian/Ubuntu's ssh-agent.service, and our own at NVIM_ENV_SSH_AGENT. With a
+# terminal and network, our own is started when none answers (it outlives this
+# run and stays for the session; later runs and shells reuse it), and an agent without keys gets the
+# default ones from ssh-add, which asks for their passphrases. Without network
+# git cannot reach a server, so nothing is started, loaded or warned about.
+# Sets agent to the socket; fails when there is no agent.
+ssh_agent_rc() {
+	local rc=0
+	SSH_AUTH_SOCK="$1" ssh-add -l >/dev/null 2>&1 || rc=$?
+	echo "$rc" # 0: holds keys, 1: no keys, 2: no agent there
+}
+# Our own agent runs as a systemd user service where there is a user manager:
+# it stops at the last logout, together with $XDG_RUNTIME_DIR and the socket in
+# it, instead of lingering without a socket (with loginctl enable-linger both
+# stay). Without systemd it is a plain daemon, as ssh-agent starts itself.
+start_ssh_agent() {
+	local sock="$1" unit=nvim-env-ssh-agent i
+	if command -v systemd-run >/dev/null && systemctl --user show-environment >/dev/null 2>&1; then
+		systemctl --user stop "$unit" >/dev/null 2>&1 || true # one whose socket does not answer
+		systemctl --user reset-failed "$unit" >/dev/null 2>&1 || true
+		if systemd-run --user --quiet --collect --unit="$unit" \
+			--description="ssh agent for nvim-env (nvim-docker/run.sh)" \
+			-- "$(command -v ssh-agent)" -D -a "$sock" >/dev/null 2>&1; then
+			for i in $(seq 1 50); do # it creates the socket just after starting
+				if [ -S "$sock" ]; then return 0; fi
+				sleep 0.1
+			done
+			echo "nvim-env: the ssh agent service did not create $sock" >&2
+			return 1
+		fi
+	fi
+	ssh-agent -a "$sock" >/dev/null
+}
+find_ssh_agent() {
+	local rt="${XDG_RUNTIME_DIR:-}" own s rc best=2 interactive=false
+	local -a socks=()
+	agent=""
+	command -v ssh-add >/dev/null || return 1
+	if [ -t 0 ] && [ -t 1 ] && ! $offline; then interactive=true; fi
+	own="${NVIM_ENV_SSH_AGENT:-${rt:-$HOME/.ssh}/ssh-agent.socket}"
+
+	if [ -n "${SSH_AUTH_SOCK:-}" ]; then socks+=("$SSH_AUTH_SOCK"); fi
+	if [ -n "$rt" ]; then socks+=("$rt/gcr/ssh" "$rt/keyring/ssh" "$rt/openssh_agent"); fi
+	socks+=("$own")
+	for s in "${socks[@]}"; do
+		[ -S "$s" ] || continue
+		rc="$(ssh_agent_rc "$s")"
+		if [ "$rc" -lt "$best" ]; then agent="$s" best="$rc"; fi
+		if [ "$rc" -eq 0 ]; then break; fi
+	done
+
+	if [ -z "$agent" ] && $interactive && command -v ssh-agent >/dev/null; then
+		mkdir -p -m 700 "$(dirname "$own")"
+		if [ -S "$own" ]; then rm -f "$own"; fi # left over from an agent that is gone
+		if start_ssh_agent "$own"; then agent="$own" best=1; fi
+	fi
+	if [ "$best" -eq 1 ] && $interactive; then
+		echo "nvim-env: the ssh agent holds no key; adding yours for git over ssh" >&2
+		SSH_AUTH_SOCK="$agent" ssh-add >&2 || true
+		best="$(ssh_agent_rc "$agent")"
+	fi
+
+	if ! $offline; then
+		if [ -z "$agent" ]; then
+			echo "nvim-env: no ssh agent; git over ssh will fail in the container" >&2
+		elif [ "$best" -ne 0 ]; then
+			echo "nvim-env: the ssh agent holds no key; git over ssh will fail in the container (run ssh-add)" >&2
+		fi
+	fi
+	[ -n "$agent" ]
+}
+
 # --init: nvim does not reap orphaned processes, so as PID 1 it collects
 # zombies until the container's pids limit stops Go from creating threads.
 # nvim-env-cache keeps the Go build, gopls and golangci-lint caches across
@@ -166,8 +248,8 @@ args=(
 # a terminal only when there is one, so the script also runs from scripts and CI
 if [ -t 0 ] && [ -t 1 ]; then args+=(-it); fi
 if $offline; then args+=(--network none); fi
-if [ -n "${SSH_AUTH_SOCK:-}" ] && [ -S "$SSH_AUTH_SOCK" ]; then
-	args+=(-v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent)
+if find_ssh_agent; then
+	args+=(-v "$agent:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent)
 fi
 # Only the public parts of ~/.ssh: private keys stay in the agent, so code
 # running in the container can use them while it runs but never read them.

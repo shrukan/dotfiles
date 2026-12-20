@@ -154,7 +154,7 @@ To uninstall:
 
 ## AI Tools
 
-Shell functions for AI coding assistants are provided in `dot_bashrc.d/ai-tools.sh`. Source this file (or your shell profile will pick it up) to get:
+Shell functions for AI coding assistants are provided in `dot_bashrc.d/ai-tools.sh`. `~/.bashrc` loads every file in `~/.bashrc.d` (see *Git over ssh*), so they are available in every shell:
 
 | Function | Description |
 |---|---|
@@ -243,7 +243,7 @@ code you did not write: plugins, npm-based language servers, Mason binaries.
 | The workspace (`--workspace`) | same absolute path | read-write | the files you edit; relative `go.work` paths resolve |
 | Go module cache, if it exists (`GOMODCACHE_HOST`, else `go env GOMODCACHE`) | `/root/go/pkg/mod` | read-write | modules without downloading them |
 | `nvim-env-cache` volume (not a host directory) | `/root/.cache` | read-write, kept across runs | Go build, gopls and golangci-lint caches |
-| ssh agent (`SSH_AUTH_SOCK`) | `/ssh-agent` | can sign with the keys, cannot read them | git over ssh |
+| an ssh agent (see *Git over ssh*) | `/ssh-agent` | can sign with the keys, cannot read them | git over ssh |
 | `~/.ssh/config`, `known_hosts`, `*.pub` | `/root/.ssh/` | read-only | host aliases, ports, host keys, which key to use |
 | `~/.gitconfig`, `~/.config/git` | `/root/` | read-only | name and email for commits |
 | Host CA bundle (`SSL_CERT_FILE`, else the system one) | `/etc/ssl/certs/ca-certificates.crt`, also set as `SSL_CERT_FILE` and `NODE_EXTRA_CA_CERTS` | read-only | Go, git, curl, Node and Python tools trust an in-house proxy or git server |
@@ -269,10 +269,38 @@ copied around without leaking anything.
   Client certificates (mutual TLS) are not passed in; a proxy that requires
   one is not reachable from the container.
 
-**Git over ssh.** The agent must hold the keys: load them once per session
-with `ssh-add` (or set `AddKeysToAgent yes` in `~/.ssh/config`).
-`Permission denied (publickey)` in the container means the agent is missing
-or empty; check with `ssh-add -l`. New host keys cannot be saved from inside
+**Git over ssh.** The container signs with an ssh agent on the host, never
+with key files. `run.sh` uses the first agent that answers, preferring one
+that holds keys:
+
+1. the one in `SSH_AUTH_SOCK`: a desktop session, or forwarded with `ssh -A`;
+2. one the session was not told about, as when logged in over ssh or on a
+   tty: GNOME's (`$XDG_RUNTIME_DIR/gcr/ssh`, older `keyring/ssh`) or
+   Debian/Ubuntu's `ssh-agent.service` (`$XDG_RUNTIME_DIR/openssh_agent`);
+3. its own at `NVIM_ENV_SSH_AGENT` (default `$XDG_RUNTIME_DIR/ssh-agent.socket`).
+
+With a terminal and network it starts its own agent when none answers and
+runs `ssh-add` when the agent holds no key, so you
+type a passphrase once per session. Otherwise it warns instead of letting git
+fail later with `Permission denied (publickey)`; check with `ssh-add -l`. The
+same works on Ubuntu and Fedora and on the airgapped machine, which only needs
+`run.sh`. There the key must be on the machine, or come with `ssh -A` from the
+one you log in from.
+
+Its own agent lasts for the login session, and later runs and shells reuse
+it. Where systemd runs a user manager, it is the transient user service
+`nvim-env-ssh-agent`, which stops at the last logout together with
+`$XDG_RUNTIME_DIR` and its socket (with `loginctl enable-linger`, both stay);
+`systemctl --user stop nvim-env-ssh-agent` ends it earlier. Without systemd it
+is a plain `ssh-agent` daemon that runs until it is killed or the machine
+restarts.
+
+The dotfiles add the rest on the host: `dot_bashrc.d/ssh-agent.sh` points
+`SSH_AUTH_SOCK` at the same agent in every shell; `~/.ssh/config` gets
+`AddKeysToAgent yes`, so the first ssh use on the host loads the key; and
+`~/.bashrc` gets a loader for `~/.bashrc.d` when it has none (Fedora's
+default bashrc has one, Ubuntu's does not). Both files are only appended
+to, never replaced. New host keys cannot be saved from inside
 (`known_hosts` is read-only); connect once from the host.
 
 **Process and memory.** The container runs with `--init`, which reaps
