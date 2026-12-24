@@ -40,7 +40,7 @@ tasks:
   install:all:
     desc: "Install all the dependencies via scripts"
     vars:
-      VERSION: '{{.VERSION | default "stable"}}'
+      VERSION: "{{.VERSION | default .NVIM_VERSION}}"
       INSTALL_PREFIX: '{{.INSTALL_PREFIX | default "/usr/local"}}'
     cmds:
       - task: install:alacritty

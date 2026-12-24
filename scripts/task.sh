@@ -28,6 +28,11 @@ command_exists() {
 	command -v "$1" >/dev/null 2>&1
 }
 
+# Function to check if the version pinned in versions.env is the one on PATH
+pinned_version_installed() {
+	command_exists "$TASK_BIN_NAME" && "$TASK_BIN_NAME" --version | grep -qwF "$TASK_VERSION"
+}
+
 # Function to setup autocompletion
 setup_autocompletion() {
 	echo "Setting up autocompletion for Task..."
@@ -45,7 +50,7 @@ setup_autocompletion() {
 	# Zsh completion
 	if command_exists zsh && [ -d "$ZSH_COMPLETION_DIR" ]; then
 		echo "  - Installing Zsh completion to $ZSH_COMPLETION_DIR..."
-		"$TASK_BIN_NAME" --completion zsh | sudo tee "$ZSH_COMPLETION_DIR/$TASK_BIN_NAME" >/dev/null
+		"$TASK_BIN_NAME" --completion zsh | sudo tee "$ZSH_COMPLETION_DIR/_$TASK_BIN_NAME" >/dev/null
 		echo "    Zsh completion installed. Make sure '$ZSH_COMPLETION_DIR' is in your \$fpath and you run 'compinit'."
 		echo "    If using Oh My Zsh, you might move it to ~/.oh-my-zsh/custom/plugins/task/_task"
 	elif command_exists zsh; then
@@ -96,8 +101,8 @@ fi
 
 echo "--- Task Installation Script ---"
 
-# 1. Check if Task is already installed
-if command_exists "$TASK_BIN_NAME"; then
+# 1. Check if the pinned version is already installed
+if pinned_version_installed; then
 	echo "Task is already installed:"
 	"$TASK_BIN_NAME" --version
 	# Even if installed, ensure autocompletion is set up/updated
@@ -106,7 +111,7 @@ if command_exists "$TASK_BIN_NAME"; then
 	exit 0
 fi
 
-echo "Task not found. Attempting to install from GitHub release..."
+echo "Task $TASK_VERSION not found. Attempting to install from GitHub release..."
 
 # 2. Determine architecture and download
 TASK_ARCH=$(uname -m)
@@ -129,8 +134,8 @@ if curl -fsLS "$DOWNLOAD_URL" -o "$DOWNLOAD_FILE"; then
 	tar -xzf "$DOWNLOAD_FILE" -C "$EXTRACT_DIR"
 
 	mkdir -p "$INSTALL_DIR"
-	cp "$EXTRACT_DIR/$TASK_BIN_NAME" "$INSTALL_DIR/"
-	chmod +x "$INSTALL_DIR/$TASK_BIN_NAME"
+	# not cp: that fails when the old version is running
+	install -m 755 "$EXTRACT_DIR/$TASK_BIN_NAME" "$INSTALL_DIR/"
 
 	echo "Cleaning up temporary files..."
 	rm "$DOWNLOAD_FILE"
@@ -143,9 +148,13 @@ if curl -fsLS "$DOWNLOAD_URL" -o "$DOWNLOAD_FILE"; then
 
 	# Verify installation
 	echo "Verifying Task installation..."
-	if command_exists "$TASK_BIN_NAME"; then
+	hash -r # forget where an older version was found
+	if pinned_version_installed; then
 		echo "Task installed successfully:"
 		"$TASK_BIN_NAME" --version
+	elif command_exists "$TASK_BIN_NAME"; then
+		echo "ERROR: Task was installed to $INSTALL_DIR, but $(command -v "$TASK_BIN_NAME") comes first in PATH and is another version."
+		exit 1
 	else
 		echo "ERROR: Task was downloaded but not found in PATH after installation attempt."
 		echo "Please ensure '$INSTALL_DIR' is in your system's PATH."

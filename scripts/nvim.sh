@@ -4,7 +4,12 @@
 set -e
 
 # --- Configuration ---
-INSTALL_PREFIX="$1"
+# nvim.sh [PREFIX] [VERSION], or nvim.sh --uninstall [PREFIX]
+if [[ "$1" == "--uninstall" ]]; then
+	INSTALL_PREFIX="${2:-/usr/local}"
+else
+	INSTALL_PREFIX="${1:-/usr/local}"
+fi
 
 # versions.env at the repo root (not there in the nvim-env image, where the
 # build args are already in the environment)
@@ -31,17 +36,6 @@ run_as_sudo() {
 	fi
 }
 
-# Function to remove build dependencies installed by this script
-remove_debian_deps() {
-	echo "Removing Debian/Ubuntu build dependencies (this may require sudo)..."
-	run_as_sudo apt-get autoremove -y git cmake build-essential gettext ninja-build unzip libtool libtool-bin autoconf automake pkg-config g++ libjemalloc-dev libicu-dev python3 python3-pip
-}
-
-remove_rpm_deps() {
-	echo "Removing RPM-based build dependencies (this may require sudo)..."
-	run_as_sudo dnf remove -y --skip-unavailable git cmake make which gettext ninja-build unzip autoconf automake pkg-config gcc jemalloc-devel libicu-devel python3 python3-pip
-}
-
 install_debian_deps() {
 	echo "Installing Debian/Ubuntu dependencies (this may require sudo)..."
 	run_as_sudo apt-get update
@@ -59,27 +53,28 @@ install_rpm_deps() {
 if [[ "$1" == "--uninstall" ]]; then
 	echo "--- Neovim Uninstallation Script ---"
 
-	# 1. Remove Neovim binary
-	echo "Removing Neovim from $INSTALL_PREFIX/bin..."
+	# 1. Remove the files `make install` put there
+	echo "Removing Neovim from $INSTALL_PREFIX..."
 	if [ -f "$INSTALL_PREFIX/bin/nvim" ]; then
-		run_as_sudo rm -f "$INSTALL_PREFIX/bin/nvim"
-		echo "Removed $INSTALL_PREFIX/bin/nvim"
+		run_as_sudo rm -f "$INSTALL_PREFIX/bin/nvim" \
+			"$INSTALL_PREFIX/share/man/man1/nvim.1" \
+			"$INSTALL_PREFIX/share/applications/nvim.desktop" \
+			"$INSTALL_PREFIX/share/applications/org.neovim.nvim.desktop" \
+			"$INSTALL_PREFIX/share/icons/hicolor/128x128/apps/nvim.png"
+		run_as_sudo rm -rf "$INSTALL_PREFIX/share/nvim/runtime" "$INSTALL_PREFIX/lib/nvim"
+		echo "Removed Neovim from $INSTALL_PREFIX"
 	else
 		echo "Neovim binary not found at $INSTALL_PREFIX/bin/nvim"
 	fi
 
-	# 2. Remove build dependencies
-	echo "Removing build dependencies..."
-	if command_exists apt-get; then
-		remove_debian_deps
-	elif command_exists dnf; then
-		remove_rpm_deps
-	fi
+	# Not the build dependencies: git, python3, a compiler and the others are
+	# used by far more than Neovim, and may have been there before.
+	echo "Build dependencies (git, cmake, python3, ...) are kept."
 
-	# 3. Remove build source directory if it still exists
+	# 2. Remove build source directory if it still exists
 	if [ -d "$CLONE_DIR" ]; then
 		echo "Removing build source directory: $CLONE_DIR"
-		rm -rf "$CLONE_DIR"
+		run_as_sudo rm -rf "$CLONE_DIR"
 	fi
 
 	echo "--- Neovim Uninstallation Complete ---"

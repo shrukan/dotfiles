@@ -21,7 +21,7 @@ command_exists() {
 uninstall_font() {
 	local font_id="$1"
 	echo "Removing $font_id from $FONT_DIR..."
-	rm -f "$FONT_DIR/${font_id}*"
+	rm -f "$FONT_DIR/$font_id"*
 	echo "Removed $font_id files from $FONT_DIR"
 }
 
@@ -62,7 +62,7 @@ for entry in "${FONTS[@]}"; do
 	font_url="${entry#*|}"
 
 	# Check if any files for this font already exist
-	if ls "$FONT_DIR"/${font_id}* >/dev/null 2>&1; then
+	if ls "$FONT_DIR/$font_id"* >/dev/null 2>&1; then
 		echo "$font_id is already installed in $FONT_DIR"
 		continue
 	fi

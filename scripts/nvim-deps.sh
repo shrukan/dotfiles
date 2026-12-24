@@ -9,11 +9,14 @@ set -e
 # Debian/Ubuntu runtime packages
 DEBIAN_RUNTIME_DEPS=(
 	curl tar unzip fzf ripgrep tree git xclip tzdata openssh-client
+	# for the downloads: https, the .tar.xz of Node.js, and a library Node.js needs
+	ca-certificates xz-utils libatomic1
 )
 
 # RPM-based runtime packages
 RPM_RUNTIME_DEPS=(
-	curl tar unzip fzf ripgrep tree git xclip tzdata openssh-client
+	curl tar unzip fzf ripgrep tree git xclip tzdata openssh-clients
+	ca-certificates xz libatomic
 )
 
 # versions.env at the repo root (not there in the nvim-env image, where the
@@ -32,6 +35,16 @@ done
 
 command_exists() {
 	command -v "$1" >/dev/null 2>&1
+}
+
+# Function to warn when another copy hides the one just put in /usr/local/bin
+warn_if_shadowed() {
+	hash -r
+	local found
+	found="$(command -v "$1" || true)"
+	if [ "$found" != "/usr/local/bin/$1" ]; then
+		echo "WARNING: $1 was installed to /usr/local/bin, but PATH finds ${found:-none}" >&2
+	fi
 }
 
 # Function to run a command as sudo if not root
@@ -60,11 +73,12 @@ install_uv() {
 		return
 	fi
 	echo "Installing uv..."
-	curl -fsSL https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/usr/local/bin sh
+	curl -fsSL https://astral.sh/uv/install.sh |
+		run_as_sudo env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
 }
 
 install_node() {
-	if command_exists node && node --version | grep -q "^v${NODE_VERSION}"; then
+	if command_exists node && node --version | grep -qxF "v${NODE_VERSION}"; then
 		echo "Node.js v${NODE_VERSION} is already installed."
 		return
 	fi
@@ -76,19 +90,22 @@ install_node() {
 }
 
 install_lazygit() {
-	if command_exists lazygit; then
-		echo "lazygit is already installed."
+	if command_exists lazygit && lazygit --version | grep -qwF "version=${LAZYGIT_VERSION}"; then
+		echo "lazygit v${LAZYGIT_VERSION} is already installed."
 		return
 	fi
 	echo "Installing lazygit v${LAZYGIT_VERSION}..."
-	curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_x86_64.tar.gz" &&
-		tar xf lazygit.tar.gz lazygit &&
-		install lazygit /usr/local/bin &&
-		rm lazygit lazygit.tar.gz
+	local tmp
+	tmp="$(mktemp -d)"
+	curl -fsSLo "$tmp/lazygit.tar.gz" "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_x86_64.tar.gz"
+	tar -xzf "$tmp/lazygit.tar.gz" -C "$tmp" lazygit
+	run_as_sudo install "$tmp/lazygit" /usr/local/bin/lazygit
+	rm -rf "$tmp"
+	warn_if_shadowed lazygit
 }
 
 install_go() {
-	if command -v go >/dev/null 2>&1 && go version | grep -q "go${GO_VERSION}"; then
+	if command -v go >/dev/null 2>&1 && go version | grep -qwF "go${GO_VERSION}"; then
 		echo "Go ${GO_VERSION} is already installed."
 		return
 	fi
@@ -102,15 +119,18 @@ install_go() {
 }
 
 install_templ() {
-	if command_exists templ; then
-		echo "templ is already installed."
+	if command_exists templ && templ version | grep -qwF "v${TEMPL_VERSION}"; then
+		echo "templ v${TEMPL_VERSION} is already installed."
 		return
 	fi
 	echo "Installing templ v${TEMPL_VERSION}..."
-	curl -Lo templ.tar.gz "https://github.com/a-h/templ/releases/download/v${TEMPL_VERSION}/templ_Linux_x86_64.tar.gz" &&
-		tar xf templ.tar.gz templ &&
-		install templ /usr/local/bin &&
-		rm templ templ.tar.gz
+	local tmp
+	tmp="$(mktemp -d)"
+	curl -fsSLo "$tmp/templ.tar.gz" "https://github.com/a-h/templ/releases/download/v${TEMPL_VERSION}/templ_Linux_x86_64.tar.gz"
+	tar -xzf "$tmp/templ.tar.gz" -C "$tmp" templ
+	run_as_sudo install "$tmp/templ" /usr/local/bin/templ
+	rm -rf "$tmp"
+	warn_if_shadowed templ
 }
 
 # nvim-treesitter requires the release binary, not the npm package
@@ -130,14 +150,9 @@ install_tree_sitter_cli() {
 
 # --- Uninstall functions ---
 
-uninstall_debian_runtime_deps() {
-	echo "Removing Debian/Ubuntu runtime dependencies (this may require sudo)..."
-	run_as_sudo apt-get autoremove -y "${DEBIAN_RUNTIME_DEPS[@]}"
-}
-
-uninstall_rpm_runtime_deps() {
-	echo "Removing RPM-based runtime dependencies (this may require sudo)..."
-	run_as_sudo dnf remove -y --skip-unavailable "${RPM_RUNTIME_DEPS[@]}"
+uninstall_uv() {
+	echo "Removing uv..."
+	run_as_sudo rm -f /usr/local/bin/uv /usr/local/bin/uvx
 }
 
 uninstall_go() {
@@ -194,12 +209,9 @@ if [[ "$1" == "--uninstall" ]]; then
 	uninstall_node
 	uninstall_uv
 
-	# Uninstall system packages
-	if command_exists apt-get; then
-		uninstall_debian_runtime_deps
-	elif command_exists dnf; then
-		uninstall_rpm_runtime_deps
-	fi
+	# Not the system packages: curl, git, tar and the others are used by far more
+	# than Neovim, and may have been there before.
+	echo "System packages are kept: ${DEBIAN_RUNTIME_DEPS[*]}"
 
 	echo "--- Neovim Runtime Dependencies Uninstallation Complete ---"
 	exit 0

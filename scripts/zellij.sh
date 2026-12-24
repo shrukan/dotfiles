@@ -27,6 +27,11 @@ command_exists() {
 	command -v "$1" >/dev/null 2>&1
 }
 
+# Function to check if the version pinned in versions.env is the one on PATH
+pinned_version_installed() {
+	command_exists "$ZELLIJ_BIN_NAME" && "$ZELLIJ_BIN_NAME" --version | grep -qwF "$ZELLIJ_VERSION"
+}
+
 # Function to run a command as sudo if not root
 run_as_sudo() {
 	if [ "$(id -u)" -ne 0 ]; then
@@ -101,8 +106,8 @@ install_github_release() {
 		tar -xzf "$DOWNLOAD_FILE" -C "$EXTRACT_DIR"
 
 		mkdir -p "$INSTALL_DIR"
-		cp "$EXTRACT_DIR/$ZELLIJ_BIN_NAME" "$INSTALL_DIR/"
-		chmod +x "$INSTALL_DIR/$ZELLIJ_BIN_NAME"
+		# not cp: that fails when the old version is running
+		install -m 755 "$EXTRACT_DIR/$ZELLIJ_BIN_NAME" "$INSTALL_DIR/"
 
 		rm "$DOWNLOAD_FILE"
 		rm -rf "$EXTRACT_DIR"
@@ -137,8 +142,8 @@ fi
 
 echo "--- Zellij Installation ---"
 
-# 1. Check if Zellij is already installed
-if command_exists "$ZELLIJ_BIN_NAME"; then
+# 1. Check if the pinned version is already installed
+if pinned_version_installed; then
 	echo "Zellij is already installed:"
 	"$ZELLIJ_BIN_NAME" --version
 	setup_zellij_autocompletion
@@ -154,9 +159,13 @@ setup_zellij_autocompletion
 
 # 4. Verify installation
 echo "Verifying Zellij installation..."
-if command_exists "$ZELLIJ_BIN_NAME"; then
+hash -r # forget where an older version was found
+if pinned_version_installed; then
 	echo "Zellij installed successfully:"
 	"$ZELLIJ_BIN_NAME" --version
+elif command_exists "$ZELLIJ_BIN_NAME"; then
+	echo "ERROR: Zellij was installed to $INSTALL_DIR, but $(command -v "$ZELLIJ_BIN_NAME") comes first in PATH and is another version."
+	exit 1
 else
 	echo "ERROR: Zellij was installed but the '$ZELLIJ_BIN_NAME' command is not found."
 	echo "Try restarting your shell."

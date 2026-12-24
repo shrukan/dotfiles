@@ -22,6 +22,11 @@ command_exists() {
 	command -v "$1" >/dev/null 2>&1
 }
 
+# Function to check if the version pinned in versions.env is the one on PATH
+pinned_version_installed() {
+	command_exists "$CHEZMOI_BIN_NAME" && "$CHEZMOI_BIN_NAME" --version | grep -qwF "$CHEZMOI_VERSION"
+}
+
 # --- Main Script ---
 
 # Handle --uninstall flag
@@ -42,15 +47,15 @@ fi
 
 echo "--- Chezmoi Installation Script ---"
 
-# 1. Check if chezmoi is already installed
-if command_exists "$CHEZMOI_BIN_NAME"; then
+# 1. Check if the pinned version is already installed
+if pinned_version_installed; then
 	echo "Chezmoi is already installed:"
 	"$CHEZMOI_BIN_NAME" --version
 	echo "Exiting."
 	exit 0
 fi
 
-echo "Chezmoi not found. Attempting to install..."
+echo "Chezmoi $CHEZMOI_VERSION not found. Attempting to install..."
 
 # 2. Attempt to install chezmoi using its official script
 echo "Downloading and running the official chezmoi installation script..."
@@ -62,9 +67,13 @@ fi
 
 # 3. Verify installation
 echo "Verifying chezmoi installation..."
-if command_exists "$CHEZMOI_BIN_NAME"; then
+hash -r # forget where an older version was found
+if pinned_version_installed; then
 	echo "Chezmoi installed successfully:"
 	"$CHEZMOI_BIN_NAME" --version
+elif command_exists "$CHEZMOI_BIN_NAME"; then
+	echo "ERROR: Chezmoi was installed to $INSTALL_DIR, but $(command -v "$CHEZMOI_BIN_NAME") comes first in PATH and is another version."
+	exit 1
 else
 	echo "ERROR: Chezmoi appears to be installed, but it's not found in PATH."
 	echo "Please ensure '$INSTALL_DIR' is in your system's PATH."

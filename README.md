@@ -98,8 +98,10 @@ task --list
 
 All installation scripts follow a consistent pattern:
 
-* Run without arguments to install
-* Run with `--uninstall` to remove
+* Run without arguments to install. Run again after a version bump: a tool at
+  another version than the pinned one is replaced
+* Run with `--uninstall` to remove. System packages (git, curl, compilers, ...)
+  are kept, since other programs use them
 * Versions come from `versions.env` at the repo root, the one list of every
   pinned tool version (also for the nvim-env image). An environment variable of
   the same name overrides one: `ZELLIJ_VERSION=x.y.z ./scripts/zellij.sh`
@@ -131,7 +133,7 @@ For fonts and neovim, use the script directly:
 
 ```bash
 ./scripts/fonts.sh --uninstall
-./scripts/nvim.sh --uninstall
+./scripts/nvim.sh --uninstall            # or: --uninstall PREFIX
 ```
 
 ## Fonts
