@@ -11,6 +11,8 @@
 /README.md
 /Taskfile.yml
 /prek.toml
+/renovate.json
+/versions.env
 /nvim-env
 /scripts
 
