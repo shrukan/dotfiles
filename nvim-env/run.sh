@@ -176,14 +176,14 @@ ssh_agent_rc() {
 # it, instead of lingering without a socket (with loginctl enable-linger both
 # stay). Without systemd it is a plain daemon, as ssh-agent starts itself.
 start_ssh_agent() {
-	local sock="$1" unit=nvim-env-ssh-agent i
+	local sock="$1" unit=nvim-env-ssh-agent
 	if command -v systemd-run >/dev/null && systemctl --user show-environment >/dev/null 2>&1; then
 		systemctl --user stop "$unit" >/dev/null 2>&1 || true # one whose socket does not answer
 		systemctl --user reset-failed "$unit" >/dev/null 2>&1 || true
 		if systemd-run --user --quiet --collect --unit="$unit" \
 			--description="ssh agent for nvim-env (nvim-env/run.sh)" \
 			-- "$(command -v ssh-agent)" -D -a "$sock" >/dev/null 2>&1; then
-			for i in $(seq 1 50); do # it creates the socket just after starting
+			for _ in $(seq 1 50); do # it creates the socket just after starting
 				if [ -S "$sock" ]; then return 0; fi
 				sleep 0.1
 			done
@@ -212,6 +212,7 @@ find_ssh_agent() {
 	done
 
 	if [ -z "$agent" ] && $interactive && command -v ssh-agent >/dev/null; then
+		# shellcheck disable=SC2174 # only the last directory needs the mode
 		mkdir -p -m 700 "$(dirname "$own")"
 		if [ -S "$own" ]; then rm -f "$own"; fi # left over from an agent that is gone
 		if start_ssh_agent "$own"; then agent="$own" best=1; fi

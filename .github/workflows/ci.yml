@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore: ["**.md"]
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer push replaces the run of an older one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run shellcheck
+        run: git ls-files -z '*.sh' '*modify_*' | xargs -0 shellcheck -x
+
+  # The build checks itself: setup-nvim-in-container.sh fails it when a plugin,
+  # a Mason tool or a parser is missing.
+  nvim-env:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install task
+        run: |
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          PATH="$HOME/.local/bin:$PATH" ./scripts/task.sh
+      - name: Build the image
+        run: task nvim-env:build
+      - name: Start Neovim offline
+        run: |
+          engine="$(command -v podman || command -v docker)"
+          "$engine" run --rm --network none nvim-env nvim --headless +qa
