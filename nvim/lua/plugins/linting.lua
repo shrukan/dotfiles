@@ -13,7 +13,7 @@ return {
 		-- becomes the linter's cwd, so monorepo sub-projects win over the repo root.
 		local root_markers_by_ft = {
 			go = { "go.mod" },
-			mod = { "go.mod" },
+			gomod = { "go.mod" },
 			python = { "pyproject.toml", "ruff.toml", ".ruff.toml", "setup.cfg" },
 			javascript = js_markers,
 			typescript = js_markers,
@@ -58,7 +58,7 @@ return {
 			python = { "ruff" },
 			make = { "checkmake" },
 			markdown = { "rumdl" },
-			mod = { "golangcilint" },
+			gomod = { "golangcilint" },
 			javascript = { "eslint_d" },
 			typescript = { "eslint_d" },
 			javascriptreact = { "eslint_d" },

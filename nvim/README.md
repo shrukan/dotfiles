@@ -10,7 +10,7 @@ These must be installed on your system before the config will work fully:
 
 | Tool | Purpose |
 |---|---|
-| [neovim](https://neovim.io/) (0.10+) | Editor |
+| [neovim](https://neovim.io/) (0.12+) | Editor |
 | [git](https://git-scm.com/) | Plugin management, gitsigns.nvim |
 | [go](https://go.dev/) | gopls, golangci-lint, delve, neotest |
 | [python3](https://www.python.org/) + pip + venv | zuban, ruff |

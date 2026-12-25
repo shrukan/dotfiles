@@ -30,7 +30,7 @@ return {
 				"fallback",
 			},
 
-			["<c-cr"] = {
+			["<c-cr>"] = {
 				function(cmp)
 					if cmp.snippet_active() then
 						return cmp.accept_and_enter()
@@ -38,6 +38,7 @@ return {
 						return cmp.select_accept_and_enter()
 					end
 				end,
+				"fallback",
 			},
 
 			["<c-k>"] = { "select_prev", "fallback" },

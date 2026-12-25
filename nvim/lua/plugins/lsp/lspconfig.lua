@@ -150,25 +150,7 @@ return {
 
 		vim.lsp.enable("gopls")
 
-		local install_path = vim.fn.stdpath("data") .. "/mason/packages/angular-language-server/node_modules"
-		local ang = install_path .. "/@angular/language-server/node_modules"
-
-		local cmd = {
-			"ngserver",
-			"--stdio",
-			"--tsProbeLocations",
-			install_path,
-			"--ngProbeLocations",
-			ang,
-		}
-
-		vim.lsp.config("angularls", {
-			root_markers = { "angular.json", "nx.json" },
-			on_new_config = function(new_config, _)
-				new_config.cmd = cmd
-			end,
-		})
-
+		-- lspconfig passes the project's and Mason's node_modules to ngserver
 		vim.lsp.enable("angularls")
 
 		-- configure servers for web development
@@ -211,6 +193,8 @@ return {
 				showSuggestionsAsSnippets = true,
 			},
 		})
+
+		vim.lsp.enable("emmet_language_server")
 
 		-- configure toml server
 		vim.lsp.enable("taplo")

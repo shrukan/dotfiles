@@ -27,7 +27,8 @@ file into chezmoi, `task diff` to preview, `task apply` to apply. Tasks prefixed
 - **Fonts** live in `scripts/fonts.sh` — updating one means updating the README
   font table too.
 - **Git**: Conventional Commits, enforced by commitlint. Scopes: `repo`,
-  `scripts`, `task`, `nvim-env`, `readme`, `chezmoi`, `nvim`, `alacritty`.
+  `scripts`, `task`, `nvim-env`, `readme`, `chezmoi`, `nvim`, `alacritty`,
+  `zellij`.
   Pre-commit hooks run via prek.
 
 ## Gotchas
